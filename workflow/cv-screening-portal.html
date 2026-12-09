@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV Screening Portal | Opperate</title>
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("cvs_theme")||"light")}catch(e){}</script>
+<style>
+:root{
+  --bg:#f4f6fa; --surface:#ffffff; --surface-2:#f8fafc; --border:#e2e8f0; --border-strong:#cbd5e1;
+  --text:#0f172a; --muted:#64748b; --primary:#2547d0; --primary-hover:#1c38ad; --primary-soft:#e8edfd;
+  --ok:#15803d; --ok-soft:#dcfce7; --err:#b91c1c; --err-soft:#fee2e2; --warn:#b45309; --warn-soft:#fef3c7;
+  --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
+  color-scheme:light;
+}
+
+  :root[data-theme="dark"]{
+    --bg:#0b1220; --surface:#111a2e; --surface-2:#0e1627; --border:#223049; --border-strong:#33446a;
+    --text:#e6ebf5; --muted:#94a3b8; --primary:#6d8cff; --primary-hover:#8aa3ff; --primary-soft:#1a2750;
+    --ok:#4ade80; --ok-soft:#10301d; --err:#f87171; --err-soft:#3b1414; --warn:#fbbf24; --warn-soft:#3a2a0b;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border)}
+.topbar-in{max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--primary),#7c3aed);display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px}
+.brand h1{font-size:16px;margin:0;line-height:1.2}
+.brand p{margin:0;font-size:12.5px;color:var(--muted)}
+.top-r{display:flex;align-items:center;gap:10px}
+.theme{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.theme:hover{background:var(--surface-2)}
+.theme svg{width:15px;height:15px}
+.theme .sun{display:none}
+:root[data-theme="dark"] .theme .sun{display:block}
+:root[data-theme="dark"] .theme .moon{display:none}
+.pill{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--primary-soft);color:var(--primary);font-weight:600;white-space:nowrap}
+main{max-width:1120px;margin:0 auto;padding:28px 24px 56px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+.card-h{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card-h h2{margin:0;font-size:15px}
+.card-h span{font-size:12.5px;color:var(--muted)}
+.card-b{padding:22px}
+.section{margin-bottom:26px}
+.section:last-child{margin-bottom:0}
+.section-t{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.section-t i{flex:1;height:1px;background:var(--border)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}}
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+label.l{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+label.l em{font-style:normal;color:var(--err);margin-left:2px}
+label.l small{font-weight:400;color:var(--muted);margin-left:6px}
+input[type=text],input[type=email],input[type=url],input[type=password],input[type=number],textarea{
+  width:100%;padding:10px 12px;border:1px solid var(--border-strong);border-radius:9px;background:var(--surface-2);color:var(--text);font:inherit;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:120px}
+input:focus,textarea:focus,button:focus-visible,.drop:focus-within{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.hint{font-size:12px;color:var(--muted);margin-top:5px;display:flex;justify-content:space-between;gap:10px}
+.invalid{border-color:var(--err)!important}
+.errmsg{color:var(--err);font-size:12px;margin-top:5px;display:none}
+.errmsg.on{display:block}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:26px 16px;border:2px dashed var(--border-strong);border-radius:12px;background:var(--surface-2);cursor:pointer;transition:all .15s}
+.drop:hover,.drop.over{border-color:var(--primary);background:var(--primary-soft)}
+.drop svg{width:30px;height:30px;color:var(--primary)}
+.drop b{font-size:14px}
+.drop span{font-size:12.5px;color:var(--muted)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.file{display:none;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)}
+.file.on{display:flex}
+.file .ic{width:38px;height:38px;border-radius:8px;background:var(--err-soft);color:var(--err);display:grid;place-items:center;font-size:11px;font-weight:800}
+.file .nm{flex:1;min-width:0}
+.file .nm b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file .nm span{font-size:12px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:9px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font:inherit;font-weight:600;font-size:14px;cursor:pointer;transition:all .15s}
+.btn:hover{background:var(--surface-2);border-color:var(--muted)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+.btn.sm{padding:6px 10px;font-size:12.5px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--primary)}
+.btn[disabled]{opacity:.6;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px;padding-top:20px;border-top:1px solid var(--border)}
+.actions .sp{flex:1}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:r .7s linear infinite;display:none}
+.sending .spin{display:inline-block}
+@keyframes r{to{transform:rotate(360deg)}}
+details.adv{border:1px solid var(--border);border-radius:12px;background:var(--surface-2)}
+details.adv summary{padding:12px 14px;cursor:pointer;font-weight:600;font-size:13.5px;list-style:none;display:flex;justify-content:space-between}
+details.adv summary::after{content:"+";color:var(--muted)}
+details.adv[open] summary::after{content:"−"}
+details.adv .in{padding:0 14px 14px}
+.side .card{margin-bottom:24px}
+.side .card:last-child{margin-bottom:0}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;padding:9px 0;font-size:13.5px;color:var(--muted)}
+.steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--primary-soft);color:var(--primary);font-weight:700;font-size:12px;display:grid;place-items:center}
+.steps li b{color:var(--text)}
+.result{display:none}
+.result.on{display:block}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.err{background:var(--err-soft);color:var(--err)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.res-msg{margin:12px 0 10px;font-size:13.5px}
+pre{margin:0;padding:12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.hist li:last-child{border-bottom:0}
+.hist .t{color:var(--muted);font-size:12px}
+.empty{color:var(--muted);font-size:13px;margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:all .2s}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{max-width:1120px;margin:0 auto;padding:0 24px 32px;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-in">
+  <div class="brand"><div class="logo">O</div><div><h1>CV Screening Portal</h1><p>AI-assisted candidate review for HR</p></div></div>
+  <div class="top-r">
+    <button type="button" class="theme" id="theme" aria-label="Toggle light and dark theme">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span id="themeLbl">Dark</span>
+    </button>
+    <span class="pill">Workflow test console</span>
+  </div>
+</div></div>
+
+<main>
+  <form class="card" id="form" novalidate>
+    <div class="card-h"><h2>Submit a candidate for screening</h2><span>Fields marked * are required</span></div>
+    <div class="card-b">
+
+      <div class="section">
+        <h3 class="section-t">Job profile<i></i></h3>
+        <div class="field">
+          <label class="l" for="jobTitle">Job title <em>*</em></label>
+          <input type="text" id="jobTitle" placeholder="e.g. Outbound Sales Development Representative" maxlength="120" autocomplete="off">
+          <div class="errmsg" id="e-jobTitle">Please enter a job title.</div>
+        </div>
+        <div class="field">
+          <label class="l" for="jobDescription">Job description <em>*</em></label>
+          <textarea id="jobDescription" rows="6" placeholder="Paste the role responsibilities and requirements. The AI scores the CV against this text."></textarea>
+          <div class="hint"><span id="e-jobDescription" class="errmsg" style="margin:0">Add at least 30 characters.</span><span id="jdCount">0 / 6000</span></div>
+        </div>
+        <div class="field">
+          <label class="l" for="mustHaves">Must-have requirements <small>optional, one per line</small></label>
+          <textarea id="mustHaves" rows="4" placeholder="Cold calling or outbound prospecting experience&#10;CRM experience (HubSpot, Salesforce)&#10;Excellent spoken and written English"></textarea>
+          <div class="hint"><span>Leave blank and the AI derives 3–5 must-haves from the job description.</span></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3 class="section-t">Candidate CV<i></i></h3>
+        <label class="drop" id="drop" for="cv" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          <b>Drop the CV here, or click to browse</b>
+          <span>PDF only, up to 10 MB. Text-based PDFs work best.</span>
+          <input type="file" id="cv" accept="application/pdf,.pdf">
+        </label>
+        <div class="file" id="fileBox">
+          <div class="ic">PDF</div>
+          <div class="nm"><b id="fileName"></b><span id="fileSize"></span></div>
+          <button type="button" class="btn sm" id="fileRemove">Remove</button>
+        </div>
+        <div class="errmsg" id="e-cv">Please attach a PDF CV (max 10 MB).</div>
+        <div class="grid2" style="margin-top:14px">
+          <div class="field">
+            <label class="l" for="candidateName">Candidate name <small>optional</small></label>
+            <input type="text" id="candidateName" placeholder="Read from the CV if blank" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="l" for="candidateEmail">Candidate email <small>optional</small></label>
+            <input type="email" id="candidateEmail" placeholder="Read from the CV if blank" autocomplete="off">
+            <div class="errmsg" id="e-candidateEmail">Enter a valid email address.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3 class="section-t">Connection<i></i></h3>
+        <div class="field">
+          <label class="l" for="url">Webhook URL <em>*</em></label>
+          <input type="url" id="url" placeholder="https://your-n8n-host/webhook/hr-cv-screening" autocomplete="off">
+          <div class="hint"><span>Use the Test URL (<code>/webhook-test/…</code>) while listening, or the Production URL once the workflow is active.</span></div>
+          <div class="errmsg" id="e-url">Enter a valid http(s) URL.</div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label class="l" for="hdrName">Auth header name</label>
+            <input type="text" id="hdrName" value="X-API-Key" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="l" for="apiKey">API key</label>
+            <input type="password" id="apiKey" placeholder="Header Auth value" autocomplete="off">
+          </div>
+        </div>
+        <details class="adv">
+          <summary>Advanced scoring thresholds</summary>
+          <div class="in grid2">
+            <div class="field"><label class="l" for="shortlist">Shortlist at or above</label><input type="number" id="shortlist" min="1" max="100" placeholder="75 (default)"></div>
+            <div class="field"><label class="l" for="review">Human review at or above</label><input type="number" id="review" min="1" max="100" placeholder="55 (default)"></div>
+          </div>
+        </details>
+      </div>
+
+      <div class="actions" id="actions">
+        <button type="submit" class="btn primary" id="submit"><span class="spin"></span><span id="submitLbl">Screen candidate</span></button>
+        <button type="button" class="btn" id="sample">Load sample job</button>
+        <span class="sp"></span>
+        <button type="button" class="btn ghost" id="curl">Copy cURL</button>
+        <button type="button" class="btn ghost" id="reset">Reset</button>
+      </div>
+    </div>
+  </form>
+
+  <aside class="side">
+    <div class="card result" id="result">
+      <div class="card-h"><h2>Response</h2><span id="resTime"></span></div>
+      <div class="card-b">
+        <span class="badge" id="resBadge"></span>
+        <p class="res-msg" id="resMsg"></p>
+        <pre id="resBody"></pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>What happens next</h2></div>
+      <div class="card-b">
+        <ol class="steps">
+          <li><span><b>Validate.</b> The webhook checks the job details and that the file is a PDF.</span></li>
+          <li><span><b>Acknowledge.</b> You get an immediate 202 response while screening runs.</span></li>
+          <li><span><b>Analyse.</b> The CV text is scored against your job profile.</span></li>
+          <li><span><b>Log &amp; route.</b> Result goes to the Candidates sheet, then Shortlist, Review or Reject.</span></li>
+          <li><span><b>Notify.</b> Slack alert plus a Gmail draft. Nothing is sent automatically.</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Session submissions</h2><span id="histCount">0</span></div>
+      <div class="card-b">
+        <p class="empty" id="histEmpty">No submissions yet.</p>
+        <ul class="hist" id="hist"></ul>
+      </div>
+    </div>
+  </aside>
+</main>
+<footer>Test console for the n8n CV screening workflow. The API key is kept in memory only and is never saved.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var MAX = 10 * 1024 * 1024, file = null, history = [];
+
+  var SAMPLE = {
+    title: 'Outbound Sales Development Representative',
+    desc: 'We are hiring an Outbound SDR to prospect US SaaS buyers via cold calls, email and LinkedIn, qualify interest, and book meetings for our Account Executives. You will keep all activity in the CRM, hit weekly activity and meeting targets, and work remotely with US time zone overlap.',
+    must: 'Cold calling or outbound prospecting experience\nCRM experience (HubSpot, Salesforce or similar)\nExperience booking meetings or hitting quota targets\nExcellent spoken and written English'
+  };
+
+  function store(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function load(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } }
+
+  $('url').value = load('cvs_url');
+  var savedHdr = load('cvs_hdr'); if (savedHdr) $('hdrName').value = savedHdr;
+
+  function applyTheme(t){
+    document.documentElement.setAttribute('data-theme', t);
+    $('themeLbl').textContent = t === 'dark' ? 'Light' : 'Dark';
+  }
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+  $('theme').addEventListener('click', function(){
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next); store('cvs_theme', next);
+  });
+
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('on');
+    setTimeout(function(){ t.classList.remove('on'); }, 2200);
+  }
+  function fmtSize(b){ return b < 1048576 ? Math.round(b/1024) + ' KB' : (b/1048576).toFixed(1) + ' MB'; }
+  function flag(id, bad){
+    var el = $(id), msg = $('e-' + id);
+    if (el && el.tagName !== 'LABEL') el.classList.toggle('invalid', bad);
+    if (msg) msg.classList.toggle('on', bad);
+    return !bad;
+  }
+
+  $('jobDescription').addEventListener('input', function(){
+    $('jdCount').textContent = this.value.length + ' / 6000';
+  });
+
+  function setFile(f){
+    if (!f) return;
+    var isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+    if (!isPdf || f.size > MAX){ file = null; renderFile(); flag('cv', true); return; }
+    file = f; flag('cv', false); renderFile();
+  }
+  function renderFile(){
+    $('fileBox').classList.toggle('on', !!file);
+    $('drop').style.display = file ? 'none' : '';
+    if (file){ $('fileName').textContent = file.name; $('fileSize').textContent = fmtSize(file.size); }
+    else { $('cv').value = ''; }
+  }
+  $('cv').addEventListener('change', function(){ setFile(this.files[0]); });
+  $('fileRemove').addEventListener('click', function(){ file = null; renderFile(); });
+  var drop = $('drop');
+  ['dragenter','dragover'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave','drop'].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function(e){ if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]); });
+
+  $('sample').addEventListener('click', function(){
+    $('jobTitle').value = SAMPLE.title; $('jobDescription').value = SAMPLE.desc; $('mustHaves').value = SAMPLE.must;
+    $('jdCount').textContent = SAMPLE.desc.length + ' / 6000';
+    ['jobTitle','jobDescription'].forEach(function(id){ flag(id, false); });
+    toast('Sample job loaded');
+  });
+
+  $('reset').addEventListener('click', function(){
+    $('form').reset(); $('hdrName').value = load('cvs_hdr') || 'X-API-Key'; $('url').value = load('cvs_url');
+    file = null; renderFile(); $('jdCount').textContent = '0 / 6000';
+    document.querySelectorAll('.invalid').forEach(function(e){ e.classList.remove('invalid'); });
+    document.querySelectorAll('.errmsg.on').forEach(function(e){ e.classList.remove('on'); });
+    $('result').classList.remove('on');
+  });
+
+  function validate(){
+    var ok = true;
+    ok = flag('jobTitle', !$('jobTitle').value.trim()) && ok;
+    ok = flag('jobDescription', $('jobDescription').value.trim().length < 30) && ok;
+    ok = flag('cv', !file) && ok;
+    var em = $('candidateEmail').value.trim();
+    ok = flag('candidateEmail', em !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) && ok;
+    var urlOk = true; try { var u = new URL($('url').value.trim()); urlOk = /^https?:$/.test(u.protocol); } catch(e){ urlOk = false; }
+    ok = flag('url', !urlOk) && ok;
+    return ok;
+  }
+
+  function fields(){
+    var f = [['jobTitle', $('jobTitle').value.trim()], ['jobDescription', $('jobDescription').value.trim()]];
+    var opt = { mustHaves: $('mustHaves').value.trim(), candidateName: $('candidateName').value.trim(),
+                candidateEmail: $('candidateEmail').value.trim(), shortlistThreshold: $('shortlist').value.trim(),
+                reviewThreshold: $('review').value.trim() };
+    Object.keys(opt).forEach(function(k){ if (opt[k]) f.push([k, opt[k]]); });
+    return f;
+  }
+
+  function showResult(kind, label, msg, body){
+    var b = $('resBadge'); b.className = 'badge ' + kind; b.textContent = label;
+    $('resMsg').textContent = msg; $('resBody').textContent = body || '';
+    $('resBody').style.display = body ? '' : 'none';
+    $('resTime').textContent = new Date().toLocaleTimeString();
+    $('result').classList.add('on');
+  }
+  function addHistory(kind, label){
+    history.unshift({ t: new Date().toLocaleTimeString(), job: $('jobTitle').value.trim(), f: file ? file.name : '', kind: kind, label: label });
+    $('histEmpty').style.display = 'none'; $('histCount').textContent = history.length;
+    var ul = $('hist'); ul.innerHTML = '';
+    history.slice(0, 8).forEach(function(h){
+      var li = document.createElement('li');
+      var left = document.createElement('div');
+      var a = document.createElement('div'); a.textContent = h.job;
+      var s = document.createElement('div'); s.className = 't'; s.textContent = h.f + ' · ' + h.t;
+      left.appendChild(a); left.appendChild(s);
+      var r = document.createElement('span'); r.className = 'badge ' + h.kind; r.textContent = h.label;
+      li.appendChild(left); li.appendChild(r); ul.appendChild(li);
+    });
+  }
+
+  $('form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    if (!validate()){ toast('Please fix the highlighted fields'); return; }
+    store('cvs_url', $('url').value.trim()); store('cvs_hdr', $('hdrName').value.trim());
+
+    var fd = new FormData();
+    fields().forEach(function(p){ fd.append(p[0], p[1]); });
+    fd.append('cv', file, file.name);
+
+    var headers = {}, key = $('apiKey').value.trim(), hn = $('hdrName').value.trim();
+    if (key && hn) headers[hn] = key;
+
+    var btn = $('submit'); btn.disabled = true; btn.classList.add('sending'); $('submitLbl').textContent = 'Sending…';
+    var ctrl = new AbortController(), timer = setTimeout(function(){ ctrl.abort(); }, 60000);
+    try {
+      var res = await fetch($('url').value.trim(), { method: 'POST', body: fd, headers: headers, signal: ctrl.signal });
+      var text = await res.text(), pretty = text;
+      try { pretty = JSON.stringify(JSON.parse(text), null, 2); } catch(x){}
+      if (res.status === 202 || res.ok){
+        showResult('ok', res.status + ' Accepted', 'Screening has started. Check Slack, the Candidates sheet and Gmail drafts in about 20–40 seconds.', pretty);
+        addHistory('ok', String(res.status));
+      } else if (res.status === 400){
+        showResult('err', '400 Invalid request', 'The workflow rejected the request. Check the job title, description and PDF.', pretty);
+        addHistory('err', '400');
+      } else if (res.status === 401 || res.status === 403){
+        showResult('err', res.status + ' Unauthorized', 'The API key or header name does not match the Header Auth credential on the webhook.', pretty);
+        addHistory('err', String(res.status));
+      } else if (res.status === 404){
+        showResult('warn', '404 Not found', 'The webhook is not listening. In n8n click "Listen for test event" and use the Test URL, or activate the workflow and use the Production URL.', pretty);
+        addHistory('warn', '404');
+      } else {
+        showResult('err', res.status + ' Error', 'The server returned an unexpected response.', pretty);
+        addHistory('err', String(res.status));
+      }
+    } catch (err){
+      var timeout = err && err.name === 'AbortError';
+      showResult('err', timeout ? 'Timed out' : 'Network error',
+        timeout ? 'No response within 60 seconds.' : 'The request was blocked or the server is unreachable. If the URL is correct, open the webhook node in n8n → Options → Allowed Origins (CORS) and set it to *.', '');
+      addHistory('err', timeout ? 'Timeout' : 'Failed');
+    } finally {
+      clearTimeout(timer); btn.disabled = false; btn.classList.remove('sending'); $('submitLbl').textContent = 'Screen candidate';
+    }
+  });
+
+  function sh(s){ return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
+  $('curl').addEventListener('click', function(){
+    var parts = ['curl -X POST ' + sh($('url').value.trim() || 'https://your-n8n-host/webhook/hr-cv-screening')];
+    var key = $('apiKey').value.trim(), hn = $('hdrName').value.trim() || 'X-API-Key';
+    parts.push('-H ' + sh(hn + ': ' + (key || 'YOUR_API_KEY')));
+    fields().forEach(function(p){ parts.push('-F ' + sh(p[0] + '=' + p[1])); });
+    parts.push('-F ' + sh('cv=@' + (file ? file.name : 'candidate_cv.pdf') + ';type=application/pdf'));
+    var cmd = parts.join(' \\\n  ');
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(cmd).then(function(){ toast('cURL copied'); }, function(){ toast('Copy blocked by browser'); });
+    } else { toast('Clipboard not available'); }
+  });
+})();
+</script>
+</body>
+</html>
